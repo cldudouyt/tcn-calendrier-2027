@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { events } from '../src/lib/events';
-import { effectiveStatus } from '../src/lib/status';
+import { effectiveStatus, statusDisplay } from '../src/lib/status';
 import { applyPatch, isInFuture, checkBearer, dedupeKey, isNoop, isDailySlot, mergeOverrides, validateChange } from '../worker/lib';
 
 const base = new Map(events.map((e) => [e.id, e]));
@@ -111,5 +111,13 @@ describe('chargement dans le Worker Cloudflare', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+
+describe('disponibilité partielle', () => {
+  it('conserve le statut ouvert et affiche le format complet', () => {
+    const event = { ...events[0]!, registrationStatus: 'ouvert' as const, registrationEvidence: 'Inscriptions ouvertes', registrationUrl: 'https://exemple.org', lastCheckedAt: '2026-11-27', formatAvailability: [{ format: 'L', status: 'complet' as const, evidence: 'L complet', sourceUrl: 'https://exemple.org' }] };
+    expect(statusDisplay(event)).toMatchObject({ status: 'ouvert', partial: true, label: 'Ouvert en partie · L complet' });
   });
 });
