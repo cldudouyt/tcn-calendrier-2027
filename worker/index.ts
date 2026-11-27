@@ -36,7 +36,13 @@ async function loadEvents(env: Env): Promise<{ events: RaceEvent[]; source: 'd1'
       const patch = JSON.parse(r.patch) as Override;
       const baseline = BASE_BY_ID.get(r.event_id);
       if (baseline?.lastCheckedAt && (!patch.lastCheckedAt || Date.parse(baseline.lastCheckedAt) > Date.parse(patch.lastCheckedAt))) {
-        for (const field of REGISTRATION_FIELDS) delete patch[field];
+        for (const field of REGISTRATION_FIELDS) if (field !== 'formatAvailability') delete patch[field];
+        // Une veille globale ne doit pas effacer une disponibilité par format validée.
+        if (patch.formatAvailability && baseline.formatAvailability) {
+          const latest = new Map(patch.formatAvailability.map(f => [f.format, f]));
+          for (const f of baseline.formatAvailability) latest.set(f.format, f);
+          patch.formatAvailability = [...latest.values()];
+        }
         delete patch.lastCheckedAt;
         delete patch.changedAt;
       }
@@ -51,10 +57,10 @@ async function loadEvents(env: Env): Promise<{ events: RaceEvent[]; source: 'd1'
 
 async function publicApi(url: URL, env: Env): Promise<Response> {
   const { events, source } = await loadEvents(env);
-  const headers = { 'x-data-source': source, 'cache-control': 'public, max-age=60' };
+  const headers = { 'x-data-source': source, 'cache-control': 'no-store' };
   if (url.pathname === '/api/events') return json({ count: events.length, events }, 200, headers);
   if (url.pathname === '/api/status') {
-    return json({ statuses: events.map((e) => { const d = statusDisplay(e); return { id: e.id, status: d.status, label: d.label, tone: d.tone, partial: d.partial }; }) }, 200, headers);
+    return json({ statuses: events.map((e) => { const d = statusDisplay(e); return { id: e.id, status: d.status, label: d.label, tone: d.tone, partial: d.partial, formatAvailability: e.formatAvailability ?? [] }; }) }, 200, headers);
   }
   const one = url.pathname.match(/^\/api\/events\/([a-z0-9-]+)$/);
   if (one) {
