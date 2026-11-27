@@ -232,7 +232,7 @@ const sourceHelp = JSON.stringify({
       evt.preventDefault();
       if (!opts.eventId) eventId = eventSelect.value;
       // Épreuve fixée par l'alerte ou le signalement : publiable même si la liste des épreuves n'a pas pu être chargée.
-      const ev = names.get(eventId) ?? (opts.eventId ? { id: opts.eventId, name: opts.eventId, date: '' } as EventLite : undefined);
+      let ev = names.get(eventId) ?? (opts.eventId ? { id: opts.eventId, name: opts.eventId, date: '' } as EventLite : undefined);
       const status = statusSelect.value;
       const link = url.value.trim();
       const fact = evidence.value.trim();
@@ -246,6 +246,13 @@ const sourceHelp = JSON.stringify({
       let patch: Record<string, unknown>;
       let label = PUBLISHABLE.find(([v]) => v === status)?.[1] ?? status;
       if (status === 'complet' && format) {
+        try {
+          const res = await fetch('/api/events/' + encodeURIComponent(ev.id), { cache: 'no-store' });
+          if (!res.ok || res.headers.get('x-data-source') === 'statique') throw new Error('Données actualisées indisponibles');
+          const body = await res.json() as { event?: EventLite };
+          if (!body.event || body.event.id !== ev.id) throw new Error('Épreuve introuvable');
+          ev = body.event;
+        } catch (err) { show('Non publié : ' + (err as Error).message, false); return; }
         patch = { formatAvailability: [...(ev.formatAvailability ?? []).filter((f) => f.format !== format), { format, status: 'complet', evidence: fact, sourceUrl: link }] };
         label = `Format ${format} complet`;
       } else if (status === 'non_verifie') {
@@ -260,6 +267,11 @@ const sourceHelp = JSON.stringify({
       submit.textContent = 'Publication…';
       try {
         await api(`/events/${ev.id}`, { method: 'PATCH', body: JSON.stringify({ checkedAt: new Date().toISOString(), summary, patch }) });
+        if (status === 'complet' && format) {
+          const res = await fetch('/api/events/' + encodeURIComponent(ev.id), { cache: 'no-store' });
+          const body = res.ok ? await res.json() as { event?: EventLite } : null;
+          if (!body?.event?.formatAvailability?.some(f => f.format === format && f.status === 'complet')) throw new Error('Enregistrement demandé, mais publication publique non confirmée');
+        }
         show(`Publié sur le site : ${label}.`, true);
         if (opts.onDone) await opts.onDone(summary);
         names = new Map();
@@ -553,7 +565,7 @@ const sourceHelp = JSON.stringify({
     if (!token()) return;
     try {
       if (!names.size) {
-        const res = await fetch('/api/events');
+        const res = await fetch('/api/events', { cache: 'no-store' });
         if (res.ok) names = new Map(((await res.json()) as { events: EventLite[] }).events.map((e) => [e.id, e]));
       }
       const [c, a, r, rep] = await Promise.all([
