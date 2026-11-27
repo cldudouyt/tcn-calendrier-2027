@@ -60,3 +60,23 @@ test('classe une alerte avec la note de l’administrateur', async () => {
   assert.equal(done.note, 'Date du site maintenue — vérifiée sur la page du club');
   assert.equal((await admin(`/alerts/${open.id}/close`, { method: 'POST', body: '{}' })).status, 409);
 });
+
+test('une date d’ouverture exacte remplace la période annoncée, partout', async () => {
+  const id = 'pdl-85-2027-06-05-triathlon-de-noirmoutier';
+  const status = async () => (await (await fetch(`${BASE}/api/status`)).json()).statuses.find((s) => s.id === id);
+  const before = await status();
+  assert.equal(before.label, 'Ouverture annoncée : dans le courant de 2027');
+  assert.deepEqual(before.opening, { text: 'dans le courant de 2027', exact: false });
+  const r = await admin(`/events/${id}`, { method: 'PATCH', body: JSON.stringify({
+    checkedAt: new Date().toISOString(), summary: 'Ouverture annoncée — test',
+    patch: { registrationStatus: 'annonce', registrationEvidence: 'Ouverture des inscriptions le 11 décembre 2026 à 19 h', officialUrl: 'https://triathlonnoirmoutier.fr/evenements/inscriptions-triathlon-noirmoutier-2027/', registrationOpenAt: '2026-12-11T19:00:00+01:00', registrationOpenWindow: null },
+  }) });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const after = await status();
+  assert.equal(after.label, 'Ouverture le 11 décembre 2026');
+  assert.deepEqual(after.opening, { text: '11 décembre 2026', exact: true });
+  assert.match(after.description, /11 décembre 2026/);
+  const e = (await (await fetch(`${BASE}/api/events/${id}`)).json()).event;
+  assert.equal(e.registrationOpenWindow, null);
+  assert.equal(e.registrationUrl, null, 'la page d’annonce n’est pas une billetterie');
+});
