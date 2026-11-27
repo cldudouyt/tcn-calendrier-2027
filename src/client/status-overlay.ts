@@ -1,23 +1,31 @@
 // Met à jour les badges et indicateurs avec les statuts validés côté serveur (API /api/status).
 // Sans API (aperçu statique, panne), la page conserve les valeurs du build.
-interface ApiStatus { id: string; status: string; label: string; tone: 'success' | 'warning' | 'neutral' | 'dark' }
+import type { FormatAvailability } from '../lib/types';
+interface ApiStatus { formatAvailability?: FormatAvailability[]; id: string; status: string; label: string; tone: 'success' | 'warning' | 'neutral' | 'dark' }
 const TONE_CLASS: Record<ApiStatus['tone'], string> = { success: 'badge-success', warning: 'badge-warning', dark: 'badge-dark', neutral: '' };
 
 const badges = document.querySelectorAll<HTMLElement>('[data-status-for]');
+const formats = document.querySelectorAll<HTMLElement>('[data-format-availability-for]');
 const kpis = document.querySelectorAll<HTMLElement>('[data-kpi]');
-if (badges.length || kpis.length) {
-  fetch('/api/status', { headers: { accept: 'application/json' } })
+if (badges.length || kpis.length || formats.length) {
+  fetch('/api/status', { headers: { accept: 'application/json' }, cache: 'no-store' })
     .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? (r.json() as Promise<{ statuses: ApiStatus[] }>) : null))
     .then((body) => {
       if (!body) return;
       const byId = new Map(body.statuses.map((s) => [s.id, s]));
       badges.forEach((el) => {
         const s = byId.get(el.dataset.statusFor ?? '');
-        if (!s || s.status === el.dataset.status) return;
+        if (!s) return;
         el.dataset.status = s.status;
         el.textContent = s.label;
         el.classList.remove('badge-success', 'badge-warning', 'badge-dark');
         if (TONE_CLASS[s.tone]) el.classList.add(TONE_CLASS[s.tone]);
+      });
+      formats.forEach((el) => {
+        const s = byId.get(el.dataset.formatAvailabilityFor ?? '');
+        if (!s || !Array.isArray(s.formatAvailability)) return;
+        el.textContent = s.formatAvailability.map(f => f.format + ' : ' + (f.status === 'complet' ? 'Complet' : f.status === 'ouvert' ? 'Inscriptions ouvertes' : 'À vérifier')).join(' · ');
+        el.hidden = !s.formatAvailability.length;
       });
       const count = (status: string): number => body.statuses.filter((s) => s.status === status).length;
       const values: Record<string, number> = { total: body.statuses.length, open: count('ouvert'), announced: count('annonce'), toConfirm: count('non_verifie') };
