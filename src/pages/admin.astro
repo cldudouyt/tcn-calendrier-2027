@@ -20,7 +20,7 @@ const sourceHelp = JSON.stringify({
   <section class="section wrap">
     <p class="eyebrow">Réservé aux administrateurs</p>
     <h1 style="font-size:clamp(2rem,6vw,3.2rem)">Administration de la veille</h1>
-    <p class="lead">La veille automatique lit chaque matin le calendrier FFTRI et les pages des organisateurs. Elle ne publie rien : chaque proposition attend ici une décision.</p>
+    <p class="lead">La veille automatique lit chaque jour le calendrier FFTRI et les pages des organisateurs. Elle ne publie rien : chaque proposition attend ici une décision.</p>
 
     <form class="card filters" id="login" autocomplete="off">
       <div class="field">
@@ -85,6 +85,7 @@ const sourceHelp = JSON.stringify({
     id: string; name: string; date: string; town?: string; formatTags?: string[];
     formatAvailability?: { format: string; status: string; evidence: string; sourceUrl: string }[];
     registrationStatus?: string; registrationUrl?: string | null; registrationEvidence?: string | null;
+    eventGroupId?: string; officialUrl?: string | null; registrationOpenAt?: string | null; registrationOpenWindow?: string | null;
   }
 
   const KEY = 'tcn-admin-token';
@@ -147,6 +148,13 @@ const sourceHelp = JSON.stringify({
     return wrap;
   };
 
+  /** Décalage de l'heure de Paris à une date donnée (« +01:00 » en hiver, « +02:00 » en été). */
+  function parisOffset(date: string, time: string): string {
+    const probe = new Date(`${date}T${time}:00Z`);
+    const name = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', timeZoneName: 'longOffset' }).formatToParts(probe).find((p) => p.type === 'timeZoneName')?.value ?? '';
+    return /GMT([+-]\d{2}:\d{2})/.exec(name)?.[1] ?? '+00:00';
+  }
+
   function correctionForm(opts: CorrectionOpts): HTMLFormElement {
     const form = Object.assign(el('form', '', 'filters'), { noValidate: true });
     form.style.marginTop = '12px';
@@ -177,11 +185,14 @@ const sourceHelp = JSON.stringify({
 
     const openAt = Object.assign(el('input'), { type: 'date' });
     openAt.style.cssText = inputStyle;
+    const openTime = Object.assign(el('input'), { type: 'time' });
+    openTime.style.cssText = inputStyle;
     const openWindow = Object.assign(el('input'), { type: 'text', maxLength: 80, placeholder: 'Ex. : décembre 2026' });
     openWindow.style.cssText = inputStyle;
     const openField = el('div');
     openField.append(
       field('Date d’ouverture annoncée (facultatif)', openAt, 'Seulement si le jour figure en toutes lettres sur la page.'),
+      field('Heure d’ouverture, heure de Paris (facultatif)', openTime, 'Seulement si l’heure figure sur la page.'),
       field('Ou période annoncée (facultatif)', openWindow, 'Si la page ne donne qu’une période (« en décembre », « début janvier »), recopiez-la telle quelle, avec l’année si elle est indiquée.'),
     );
 
@@ -194,13 +205,23 @@ const sourceHelp = JSON.stringify({
     confirmLabel.style.cssText = 'display:flex;gap:8px;align-items:flex-start;min-height:44px';
     confirmLabel.append(confirm, el('span', 'J’ai ouvert cette page officielle : elle concerne bien l’édition 2027 de cette épreuve (et de ce format).'));
 
+    // Les journées d'une même manifestation partagent en général la même billetterie et la même annonce.
+    const siblingsBox = Object.assign(el('input'), { type: 'checkbox', checked: true });
+    const siblingsText = el('span');
+    const siblingsLabel = el('label', '', 'small');
+    siblingsLabel.style.cssText = 'display:flex;gap:8px;align-items:flex-start;min-height:44px';
+    siblingsLabel.append(siblingsBox, siblingsText);
+    const siblingsOf = (ev: EventLite | undefined): EventLite[] =>
+      ev?.eventGroupId ? [...names.values()].filter((o) => o.eventGroupId === ev.eventGroupId && o.id !== ev.id).sort((a, b) => a.date.localeCompare(b.date)) : [];
+    const formatNote = el('p', 'Le fait vérifié de l’épreuve reste inchangé : s’il contredit ce format (par exemple « non signalé complet »), publiez aussi le statut de l’épreuve avec un fait vérifié à jour.', 'small muted');
+
     const submit = Object.assign(el('button', opts.submitLabel ?? 'Publier sur le site', 'btn btn-primary'), { type: 'submit' });
     const result = el('p', '', 'small');
     result.setAttribute('role', 'status');
     result.hidden = true;
     const actions = el('div', '', 'actions');
     actions.append(submit);
-    form.append(field('Information à publier', statusSelect), formatField, urlField, openField, evidenceField, confirmLabel, actions, result);
+    form.append(field('Information à publier', statusSelect), formatField, formatNote, urlField, openField, evidenceField, siblingsLabel, confirmLabel, actions, result);
 
     const refresh = (): void => {
       if (!opts.eventId) eventId = eventSelect.value;
@@ -213,13 +234,18 @@ const sourceHelp = JSON.stringify({
         if (opts.format && formats.includes(opts.format)) formatSelect.value = opts.format;
       }
       formatField.hidden = status !== 'complet' || formats.length < 2;
+      formatNote.hidden = formatField.hidden || !formatSelect.value;
       openField.hidden = status !== 'annonce';
+      const siblings = siblingsOf(ev);
+      siblingsLabel.hidden = !siblings.length || !formatNote.hidden;
+      siblingsText.textContent = `Appliquer aussi aux autres journées de la manifestation : ${siblings.map((o) => fmtDay.format(new Date(`${o.date}T12:00:00Z`))).join(', ')}`;
       const plain = status === 'non_verifie';
       urlField.hidden = plain; evidenceField.hidden = plain; confirmLabel.hidden = plain;
-      if (!url.value && ev?.registrationUrl && !plain) url.value = ev.registrationUrl;
+      if (!url.value && !plain) url.value = (status === 'annonce' ? ev?.officialUrl : ev?.registrationUrl) ?? ev?.registrationUrl ?? '';
     };
     eventSelect.addEventListener('change', refresh);
     statusSelect.addEventListener('change', refresh);
+    formatSelect.addEventListener('change', refresh);
     refresh();
 
     const show = (text: string, ok: boolean): void => {
@@ -243,45 +269,70 @@ const sourceHelp = JSON.stringify({
         if (!confirm.checked) { show('Cochez la case après avoir vérifié l’édition 2027 sur la page officielle.', false); confirm.focus(); return; }
       }
       const format = formatField.hidden ? '' : formatSelect.value;
-      let patch: Record<string, unknown>;
       let label = PUBLISHABLE.find(([v]) => v === status)?.[1] ?? status;
-      if (status === 'complet' && format) {
+      const perFormat = status === 'complet' && Boolean(format);
+      // Un format complet ne concerne qu'une journée ; les autres informations peuvent valoir pour tout le week-end.
+      const targets: EventLite[] = [ev, ...(!perFormat && !siblingsLabel.hidden && siblingsBox.checked ? siblingsOf(ev) : [])];
+      if (status === 'annonce' && openTime.value && !openAt.value) { show('Indiquez la date d’ouverture avant l’heure.', false); openAt.focus(); return; }
+
+      const patchFor = (target: EventLite): Record<string, unknown> => {
+        if (perFormat) {
+          return { formatAvailability: [...(target.formatAvailability ?? []).filter((f) => f.format !== format), { format, status: 'complet', evidence: fact, sourceUrl: link }] };
+        }
+        if (status === 'non_verifie') return { registrationStatus: 'non_verifie' };
+        // Une page d'annonce ou d'annulation n'est pas une billetterie : elle va dans « officialUrl ».
+        const patch: Record<string, unknown> = { registrationStatus: status, registrationEvidence: fact, [status === 'annule' || status === 'annonce' ? 'officialUrl' : 'registrationUrl']: link };
+        if (status === 'annonce' && openAt.value) {
+          patch.registrationOpenAt = openTime.value ? `${openAt.value}T${openTime.value}:00${parisOffset(openAt.value, openTime.value)}` : openAt.value;
+          patch.registrationOpenWindow = null; // la date exacte remplace une période annoncée auparavant
+        } else if (status === 'annonce' && openWindow.value.trim()) {
+          patch.registrationOpenWindow = openWindow.value.trim();
+          patch.registrationOpenAt = null;
+        }
+        return patch;
+      };
+      if (perFormat) {
+        // Disponibilités par format lues à jour : ne jamais effacer un format publié entre-temps.
         try {
           const res = await fetch('/api/events/' + encodeURIComponent(ev.id), { cache: 'no-store' });
-          if (!res.ok || res.headers.get('x-data-source') === 'statique') throw new Error('Données actualisées indisponibles');
+          if (!res.ok || res.headers.get('x-data-source') === 'statique') throw new Error('données actualisées indisponibles, réessayez dans un instant');
           const body = await res.json() as { event?: EventLite };
-          if (!body.event || body.event.id !== ev.id) throw new Error('Épreuve introuvable');
-          ev = body.event;
+          if (!body.event || body.event.id !== ev.id) throw new Error('épreuve introuvable');
+          targets[0] = body.event;
         } catch (err) { show('Non publié : ' + (err as Error).message, false); return; }
-        patch = { formatAvailability: [...(ev.formatAvailability ?? []).filter((f) => f.format !== format), { format, status: 'complet', evidence: fact, sourceUrl: link }] };
         label = `Format ${format} complet`;
-      } else if (status === 'non_verifie') {
-        patch = { registrationStatus: 'non_verifie' };
-      } else {
-        patch = { registrationStatus: status, registrationEvidence: fact, [status === 'annule' ? 'officialUrl' : 'registrationUrl']: link };
-        if (status === 'annonce' && openAt.value) patch.registrationOpenAt = openAt.value;
-        else if (status === 'annonce' && openWindow.value.trim()) patch.registrationOpenWindow = openWindow.value.trim();
       }
       const summary = `${label}${fact ? ` — ${fact}` : ''}`.slice(0, 300);
       submit.disabled = true;
       submit.textContent = 'Publication…';
-      try {
-        await api(`/events/${ev.id}`, { method: 'PATCH', body: JSON.stringify({ checkedAt: new Date().toISOString(), summary, patch }) });
-        if (status === 'complet' && format) {
-          const res = await fetch('/api/events/' + encodeURIComponent(ev.id), { cache: 'no-store' });
-          const body = res.ok ? await res.json() as { event?: EventLite } : null;
-          if (!body?.event?.formatAvailability?.some(f => f.format === format && f.status === 'complet')) throw new Error('Enregistrement demandé, mais publication publique non confirmée');
+      const done: string[] = [];
+      const failed: string[] = [];
+      for (const target of targets) {
+        try {
+          await api(`/events/${target.id}`, { method: 'PATCH', body: JSON.stringify({ checkedAt: new Date().toISOString(), summary, patch: patchFor(target) }) });
+          done.push(target.date ? fmtDay.format(new Date(`${target.date}T12:00:00Z`)) : target.id);
+        } catch (err) {
+          failed.push(`${target.date ? fmtDay.format(new Date(`${target.date}T12:00:00Z`)) : target.id} : ${(err as Error).message}`);
         }
-        show(`Publié sur le site : ${label}.`, true);
-        if (opts.onDone) await opts.onDone(summary);
-        names = new Map();
-        say(`Publié pour « ${ev.name} » : ${label}.`);
-        await load();
-      } catch (err) {
-        show(`Non publié : ${(err as Error).message}`, false);
+      }
+      if (!done.length) {
+        show(`Non publié : ${failed.join(' ; ')}`, false);
         submit.disabled = false;
         submit.textContent = opts.submitLabel ?? 'Publier sur le site';
+        return;
       }
+      let note = '';
+      if (perFormat) {
+        // Contrôle de l'affichage public : la correction est enregistrée même si la relecture échoue.
+        const res = await fetch('/api/events/' + encodeURIComponent(ev.id), { cache: 'no-store' }).catch(() => null);
+        const body = res?.ok ? await res.json().catch(() => null) as { event?: EventLite } | null : null;
+        if (!body?.event?.formatAvailability?.some((f) => f.format === format && f.status === 'complet')) note = ' L’affichage public n’a pas encore pu être confirmé : rechargez la fiche dans un instant.';
+      }
+      show(`Publié sur le site : ${label} (${done.join(', ')}).${failed.length ? ` Non publié pour ${failed.join(' ; ')}.` : ''}${note}`, !failed.length && !note);
+      if (opts.onDone) await opts.onDone(summary);
+      names = new Map();
+      say(`Publié pour « ${ev.name} » : ${label}.`);
+      await load();
     });
     return form;
   }

@@ -1,7 +1,7 @@
 // Worker Cloudflare : API publique, administration protégée et contrôle quotidien.
 // Les pages statiques (dist/) sont servies par la liaison ASSETS.
 import type { RaceEvent } from '../src/lib/types';
-import { STATUS_META, effectiveStatus, statusDisplay } from '../src/lib/status';
+import { STATUS_META, announcedOpening, effectiveStatus, statusDisplay } from '../src/lib/status';
 import { eventsWithRegistrations, REGISTRATION_FIELDS } from '../src/lib/registration-surveys';
 import { surveys } from '../src/lib/events';
 import {
@@ -60,7 +60,7 @@ async function publicApi(url: URL, env: Env): Promise<Response> {
   const headers = { 'x-data-source': source, 'cache-control': 'no-store' };
   if (url.pathname === '/api/events') return json({ count: events.length, events }, 200, headers);
   if (url.pathname === '/api/status') {
-    return json({ statuses: events.map((e) => { const d = statusDisplay(e); return { id: e.id, status: d.status, label: d.label, tone: d.tone, partial: d.partial, formatAvailability: e.formatAvailability ?? [] }; }) }, 200, headers);
+    return json({ statuses: events.map((e) => { const d = statusDisplay(e); return { id: e.id, status: d.status, label: d.label, description: d.description, tone: d.tone, partial: d.partial, opening: d.status === 'annonce' ? announcedOpening(e) : null, formatAvailability: e.formatAvailability ?? [] }; }) }, 200, headers);
   }
   const one = url.pathname.match(/^\/api\/events\/([a-z0-9-]+)$/);
   if (one) {

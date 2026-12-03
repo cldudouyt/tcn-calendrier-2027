@@ -78,7 +78,7 @@ restent disponibles pour les corrections ponctuelles. Le contrôle planifié du 
 
 ## Veille automatique des inscriptions
 
-Chaque matin (`.github/workflows/veille-auto.yml`, vers 7 h à Paris), `scripts/veille-auto.ts` :
+Une fois par jour (`.github/workflows/veille-auto.yml`, programmé vers 7 h à Paris ; GitHub peut retarder l’exécution de plusieurs heures), `scripts/veille-auto.ts` :
 
 1. lit les épreuves publiées (`/api/events`) et les pages à surveiller (`data/sources.json`) ;
 2. lit le calendrier régional FFTRI, rapproche chaque manifestation d’une épreuve du site, puis lit sa fiche

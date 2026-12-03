@@ -27,7 +27,7 @@ for (const s of surveys) for (const c of s.changes) if (!latestChange.has(c.even
       <p style="font-family:var(--display);font-size:1.8rem;margin:0" id="last-check">
         {latest ? <time datetime={latest.checkedAt}>{formatParis(latest.checkedAt, latest.checkedAtPrecision)}</time> : 'Aucun relevé'}
       </p>
-      <p class="small muted" style="margin:6px 0 0">Relevé automatique des pages officielles chaque matin, contrôle des liens publiés chaque jour à 8 h 30. Dernière information publiée : {latest ? formatParis(latest.checkedAt, latest.checkedAtPrecision) : '—'}.</p>
+      <p class="small muted" style="margin:6px 0 0">Relevé automatique des pages officielles une fois par jour (l’heure varie selon la file d’attente de GitHub), contrôle des liens publiés chaque jour à 8 h 30. Dernière information publiée : {latest ? formatParis(latest.checkedAt, latest.checkedAtPrecision) : '—'}.</p>
     </div>
 
     <h2>État actuel</h2>
@@ -62,9 +62,12 @@ for (const s of surveys) for (const c of s.changes) if (!latestChange.has(c.even
                       <strong>{ev ? <a href={eventUrl(ev)}>{ev.name}</a> : c.eventId}</strong>
                       {ev && <div class="small muted">{ev.town ?? 'Lieu à confirmer'} · {groupSchedule(ev)}</div>}
                       <div><span class="badge">{CATEGORY_LABEL[c.category]}</span> {c.summary}</div>
-                      {ev && latestChange.get(c.eventId) === s.id && effectiveStatus(ev) === 'annonce' && announcedOpening(ev) && (
-                        <p class="small" style="margin:4px 0 0"><strong>Ouverture des inscriptions :</strong> {announcedOpening(ev)!.exact ? `le ${announcedOpening(ev)!.text}` : `${announcedOpening(ev)!.text} (jour non précisé)`}</p>
-                      )}
+                      {ev && latestChange.get(c.eventId) === s.id && (() => {
+                        const opening = effectiveStatus(ev) === 'annonce' ? announcedOpening(ev) : null;
+                        return (
+                          <p class="small" style="margin:4px 0 0" data-opening-for={ev.id} hidden={!opening}><strong>Ouverture des inscriptions :</strong> <span data-opening-text>{opening ? (opening.exact ? `le ${opening.text}` : `${opening.text} (jour non précisé)`) : ''}</span></p>
+                        );
+                      })()}
                       {c.previous && <span class="small muted">Statut précédent : {c.previous}</span>}
                       {c.sourceUrl && (latestChange.get(c.eventId) === s.id
                         ? <p class="small" style="margin:5px 0 0"><a href={ev?.registrationStatus === 'ouvert' && ev.registrationUrl ? ev.registrationUrl : ev?.officialUrl ?? c.sourceUrl} rel="noopener">{ev?.registrationStatus === 'ouvert' && ev.registrationUrl ? 'S’inscrire' : ev?.registrationStatus === 'annonce' ? 'Voir l’annonce de l’organisateur' : 'Voir la source officielle'}</a></p>
@@ -82,7 +85,7 @@ for (const s of surveys) for (const c of s.changes) if (!latestChange.has(c.even
     <h2 style="margin-top:32px">Comment les informations sont-elles vérifiées ?</h2>
     <div class="card-sunk">
       <ul style="margin:0;padding-left:18px">
-        <li>Chaque matin, une veille automatique lit le calendrier officiel FFTRI et les pages des organisateurs. Elle repère les liens d’inscription 2027, les annonces d’ouverture, les annulations et les changements de date.</li>
+        <li>Chaque jour, une veille automatique lit le calendrier officiel FFTRI et les pages des organisateurs. Elle repère les liens d’inscription 2027, les annonces d’ouverture, les annulations et les changements de date.</li>
         <li>Ce qu’elle repère n’est publié qu’après vérification par un administrateur : une page muette ou introuvable n’est jamais interprétée comme « fermé ».</li>
         <li>Les liens officiels déjà publiés sont en outre contrôlés chaque jour à 8 h 30 (heure de Paris).</li>
         <li>La recherche des ouvertures menée dans ChatGPT reste indépendante du site : ses résultats ne sont pas transmis automatiquement et doivent être validés avant publication.</li>
