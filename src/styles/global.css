@@ -146,7 +146,9 @@ a.day.is-empty { background: var(--sunk); border-color: var(--line); color: var(
 .swatch { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--white); box-shadow: 0 0 0 1px var(--line-input); }
 .leaflet-popup-content { font-family: var(--text); font-size: .95rem; margin: 14px; }
 .leaflet-popup-content h3 { font-family: var(--cond); font-weight: 800; font-size: 1.05rem; margin: 0 0 4px; }
-.leaflet-popup-content p { margin: 0 0 6px; }
+/* Leaflet charge ses styles avec la carte : une règle plus spécifique conserve
+   l’espacement compact pour que les statuts restent visibles sans défilement. */
+.leaflet-container .leaflet-popup-content p { margin: 0 0 6px; }
 .leaflet-popup-content ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .leaflet-container a { color: var(--orange-deeper); }
 

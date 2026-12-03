@@ -233,6 +233,35 @@ test('carte : statut d’inscription visible sur les repères et filtrable en un
   await context.close();
 });
 
+test('carte : les formats complets de Sud Vendée sont lisibles sans défiler', async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 412, height: 839 }]) {
+    const mobile = viewport.width < 600;
+    const context = await browser.newContext({ viewport, locale: 'fr-FR', isMobile: mobile, hasTouch: mobile });
+    try {
+      await context.route('**/api/status', (route) => route.fulfill({ json: { statuses: [
+        { id: 'pdl-85-2027-09-25-triathlon-sud-vendee', status: 'ouvert', label: 'Ouvert en partie · L complet' },
+        { id: 'pdl-85-2027-09-26-triathlon-sud-vendee', status: 'ouvert', label: 'Ouvert en partie · S, M complets' },
+      ] } }));
+      const page = await context.newPage();
+      await page.goto(BASE + '/carte/?q=Sud+Vend%C3%A9e&passees=1', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.querySelector('.status-pill[data-status-group="ouvert"] [data-n]')?.textContent === '2');
+      await page.evaluate(() => document.fonts.ready);
+      const marker = page.locator('.leaflet-marker-icon').first();
+      if (mobile) await marker.tap();
+      else await marker.click();
+      const labels = await page.locator('.leaflet-popup-content li strong').evaluateAll((nodes) => nodes.map((node) => {
+        const popup = node.closest('.leaflet-popup-content').getBoundingClientRect();
+        const label = node.getBoundingClientRect();
+        return [node.textContent, label.top >= popup.top && label.bottom <= popup.bottom];
+      }));
+      assert.deepEqual(labels, [['Ouvert en partie · L complet', true], ['Ouvert en partie · S, M complets', true]],
+        `statuts non coupés à ${viewport.width}px`);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test('fiche : transports séparant commune, départ et vélo, sans rien garantir', async () => {
   const page = await open('/epreuves/pdl-44-2027-06-13-triathlon-de-mesquer-quimiac/');
   const text = await page.locator('main').innerText();
