@@ -178,5 +178,43 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-04T11:36:03.416Z",
+    "changes": [
+      {
+        "eventId": "pdl-53-2027-01-17-run-bike-la-rincerie-pays-de-craon",
+        "summary": "Inscriptions ouvertes sur Klikego pour le Run & Bike de La Rincerie.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationUrl": "https://www.klikego.com/inscription/runbike-la-rincerie-pays-de-craon-2027/triathlon/1727231492499-4",
+          "registrationEvidence": "La billetterie officielle Klikego propose l’inscription à l’épreuve du 17 janvier 2027, avec une clôture au plus tard le 15 janvier 2027 à 23 h (heure de Paris)."
+        }
+      },
+      {
+        "eventId": "pdl-85-2027-06-19-triathlon-de-saint-jean-de-monts",
+        "summary": "Ouverture des inscriptions le 11 décembre 2026 à 19 h pour les deux journées.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "officialUrl": "https://triathlon-vendee.com/triathlon-international-saint-jean-de-monts/",
+          "registrationUrl": "https://in.njuko.com/triathlon-de-st-jean-de-monts-2027/",
+          "registrationOpenAt": "2026-12-11T19:00:00+01:00",
+          "registrationOpenWindow": null,
+          "registrationEvidence": "L’organisateur annonce l’ouverture des inscriptions le vendredi 11 décembre 2026 à 19 h (heure de Paris) pour les deux journées du triathlon, les 19 et 20 juin 2027."
+        }
+      },
+      {
+        "eventId": "pdl-85-2027-06-20-triathlon-de-saint-jean-de-monts",
+        "summary": "Ouverture des inscriptions le 11 décembre 2026 à 19 h pour les deux journées.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "officialUrl": "https://triathlon-vendee.com/triathlon-international-saint-jean-de-monts/",
+          "registrationUrl": "https://in.njuko.com/triathlon-de-st-jean-de-monts-2027/",
+          "registrationOpenAt": "2026-12-11T19:00:00+01:00",
+          "registrationOpenWindow": null,
+          "registrationEvidence": "L’organisateur annonce l’ouverture des inscriptions le vendredi 11 décembre 2026 à 19 h (heure de Paris) pour les deux journées du triathlon, les 19 et 20 juin 2027."
+        }
+      }
+    ]
   }
 ]
