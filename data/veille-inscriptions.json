@@ -231,5 +231,30 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-12T00:10:00+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-85-2027-06-19-triathlon-de-saint-jean-de-monts",
+        "summary": "Inscriptions 2027 ouvertes sur Njuko pour le 19 juin (jeunes, XS et relais entreprises).",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "Billetterie Njuko 2027 consultée le 12 décembre 2026 : boutons « S'inscrire » visibles et places restantes pour les courses du 19 juin (jeunes, XS et relais entreprises) ; aucun format indiqué complet.",
+          "officialUrl": "https://triathlon-vendee.com/triathlon-international-saint-jean-de-monts/",
+          "registrationUrl": "https://in.njuko.com/triathlon-de-st-jean-de-monts-2027/"
+        }
+      },
+      {
+        "eventId": "pdl-85-2027-06-20-triathlon-de-saint-jean-de-monts",
+        "summary": "Inscriptions 2027 ouvertes sur Njuko pour le 20 juin (S et M, individuels et relais).",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "Billetterie Njuko 2027 consultée le 12 décembre 2026 : boutons « S'inscrire » visibles et places restantes pour les courses du 20 juin (S et M, individuels et relais) ; aucun format indiqué complet.",
+          "officialUrl": "https://triathlon-vendee.com/triathlon-international-saint-jean-de-monts/",
+          "registrationUrl": "https://in.njuko.com/triathlon-de-st-jean-de-monts-2027/"
+        }
+      }
+    ]
   }
 ]
