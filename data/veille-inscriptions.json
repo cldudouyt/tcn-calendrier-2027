@@ -256,5 +256,43 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-13T11:31:11.140Z",
+    "changes": [
+      {
+        "eventId": "pdl-49-2027-05-02-anjou-swimrun-hyundai-ocean-auto",
+        "summary": "TIEL affiche des inscriptions ouvertes pour le 2 mai 2027 : S, M et L Open en solo ou duo, et L duo Championnat de France.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "TIEL affiche des inscriptions ouvertes pour le 2 mai 2027 : S, M et L Open en solo ou duo, et L duo Championnat de France.",
+          "officialUrl": "https://sco-angers-triathlon.fr/index.php/anjou-swimrun-2027/",
+          "registrationUrl": "https://in.inscriptions-tiel.com/anjou-swimrun-hyundai-oceane-auto-2027?currentPage=select-competition",
+          "registrationOpenAt": "2026-12-04T12:00:00+01:00"
+        }
+      },
+      {
+        "eventId": "pdl-49-2027-06-05-aquathlon-de-montreuil-juigne",
+        "summary": "TIEL affiche des inscriptions ouvertes le 5 juin 2027 pour les aquathlons XS et S en solo ou duo et l’aquathlon 10–13 ans.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "TIEL affiche des inscriptions ouvertes le 5 juin 2027 pour les aquathlons XS et S en solo ou duo et l’aquathlon 10–13 ans.",
+          "officialUrl": "https://sco-angers-triathlon.fr/index.php/triathlon-montreuil-juigne-sombat/",
+          "registrationUrl": "https://in.inscriptions-tiel.com/triathlon-sombat-de-montreuil-juigne-2027?currentPage=select-competition",
+          "registrationOpenAt": "2026-12-04T12:00:00+01:00"
+        }
+      },
+      {
+        "eventId": "pdl-49-2027-06-06-triathlon-de-montreuil-juigne",
+        "summary": "TIEL affiche des inscriptions ouvertes le 6 juin 2027 pour les triathlons XS, S et M et le duathlon 6–9 ans. Premier tarif XS/S/M : 20/36/50 € jusqu’au 31 décembre 2026, hors suppléments.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "TIEL affiche des inscriptions ouvertes le 6 juin 2027 pour les triathlons XS, S et M et le duathlon 6–9 ans. Premier tarif XS/S/M : 20/36/50 € jusqu’au 31 décembre 2026, hors suppléments.",
+          "officialUrl": "https://sco-angers-triathlon.fr/index.php/triathlon-montreuil-juigne-sombat/",
+          "registrationUrl": "https://in.inscriptions-tiel.com/triathlon-sombat-de-montreuil-juigne-2027?currentPage=select-competition",
+          "registrationOpenAt": "2026-12-04T12:00:00+01:00"
+        }
+      }
+    ]
   }
 ]
