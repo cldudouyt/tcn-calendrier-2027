@@ -294,5 +294,21 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-18T23:29:00+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-44-2027-01-24-bike-run-de-la-gournerie",
+        "summary": "Inscriptions ouvertes pour le Bike & Run de la Gournerie du 24 janvier 2027 : 5, 10 ou 15 km, 10 € par duo.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "La page officielle du Saint-Herblain Triathlon pour le 24 janvier 2027 présente une rubrique « S'inscrire », indique qu'un formulaire d'inscription est disponible en bas de page et précise le règlement de 10 € par duo pour les distances 5, 10 ou 15 km.",
+          "officialUrl": "https://www.saintherblaintriathlon.fr/evenements/2027/01/24/bike-and-run-de-la-gournerie-2027-2589614",
+          "registrationUrl": "https://www.saintherblaintriathlon.fr/evenements/2027/01/24/bike-and-run-de-la-gournerie-2027-2589614",
+          "price": 10
+        }
+      }
+    ]
   }
 ]
