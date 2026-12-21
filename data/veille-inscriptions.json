@@ -310,5 +310,20 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-21T08:26:06+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-49-2027-09-05-triathlon-de-villeveque",
+        "summary": "Ouverture des inscriptions annoncée le samedi 1er mai 2027 pour le triathlon du 5 septembre 2027.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "registrationEvidence": "Le site officiel annonce explicitement une ouverture des inscriptions le samedi 1er mai 2027 et une course le dimanche 5 septembre 2027. Heure et formats 2027 non précisés.",
+          "officialUrl": "https://www.triathlondevilleveque.fr/",
+          "registrationOpenAt": "2027-05-01"
+        }
+      }
+    ]
   }
 ]
