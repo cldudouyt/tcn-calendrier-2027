@@ -354,5 +354,43 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-23T11:47:35Z",
+    "changes": [
+      {
+        "eventId": "pdl-72-2027-06-19-triathlon-de-saint-calais",
+        "summary": "Date d’ouverture des inscriptions précisée : 1er mars 2027.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "registrationEvidence": "La page officielle https://www.aboi.fr/ indique « ouverture des inscriptions le 1er mars 2027 » ; la fiche du calendrier FFTRI confirme « OUVERTURE DES INSCRIPTIONS : 01 mars 2027 » (consultée le 23 décembre 2026).",
+          "officialUrl": "https://www.aboi.fr/",
+          "registrationOpenAt": "2027-03-01",
+          "registrationOpenWindow": null
+        }
+      },
+      {
+        "eventId": "pdl-72-2027-06-20-triathlon-de-saint-calais",
+        "summary": "Date d’ouverture des inscriptions précisée : 1er mars 2027.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "registrationEvidence": "La page officielle https://www.aboi.fr/ indique « ouverture des inscriptions le 1er mars 2027 » ; la fiche du calendrier FFTRI confirme « OUVERTURE DES INSCRIPTIONS : 01 mars 2027 » (consultée le 23 décembre 2026).",
+          "officialUrl": "https://www.aboi.fr/",
+          "registrationOpenAt": "2027-03-01",
+          "registrationOpenWindow": null
+        }
+      },
+      {
+        "eventId": "pdl-49-2027-09-19-triathlon-de-cholet",
+        "summary": "Calendrier d’ouverture par étapes repris sur la fiche.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "registrationEvidence": "Organisateur : priorité participants 2026 du 26 au 31 décembre 2026 pour S et M ; S grand public le 18 janvier 2027 ; M priorité licenciés FFTRI Pays de la Loire le 18 janvier, grand public au plus tard le 18 mars 2027, éventuellement avant.",
+          "officialUrl": "https://triathlon-cholet.fr/",
+          "registrationOpenWindow": "26 déc. 2026 (inscrits 2026), puis 18 janv. 2027 (S) et d’ici le 18 mars (M)",
+          "registrationOpenAt": null
+        }
+      }
+    ]
   }
 ]
