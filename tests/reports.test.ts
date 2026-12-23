@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { events } from '../src/lib/events';
 import type { RaceEvent } from '../src/lib/types';
 import {
-  assessReport, buildKnownHosts, explicitOpeningDate, isForbiddenHost, isKnownHost, normalizeReportUrl, reportDedupeKey,
+  assessReport, buildKnownHosts, certifyOpening, explicitOpeningDate, isForbiddenHost, isKnownHost, normalizeReportUrl, reportDedupeKey,
   validateReport, type ReportInput,
 } from '../worker/reports';
 
@@ -130,5 +130,26 @@ describe('évaluation d’une page officielle', () => {
   });
   it('traite une page dynamique illisible comme « à vérifier »', () => {
     expect(assessReport(nozay, report(nozay, 'inscriptions_ouvertes', url2027), '<html><body><div id="app"></div></body></html>').outcome).toBe('a_verifier');
+  });
+});
+
+describe('ouverture certaine (publication automatique par la veille)', () => {
+  const ticketing = 'https://www.klikego.com/inscription/duathlon-nozeen-2027/triathlon/1-9';
+  it('certifie une billetterie qui dit explicitement que les inscriptions 2027 sont ouvertes', () => {
+    const proof = certifyOpening(nozay, [{ url: ticketing, html: page('<h1>Duathlon Nozéen 2027</h1><p>Dimanche 4 avril 2027 à Nozay</p><p>Inscriptions ouvertes jusqu’au 1er avril 2027.</p>') }]);
+    expect(proof).toMatchObject({ url: ticketing });
+    expect(proof?.evidence).toMatch(/Inscriptions ouvertes/);
+  });
+  it('ne certifie pas un simple bouton, une page illisible, une autre édition ou une contradiction', () => {
+    expect(certifyOpening(nozay, [{ url: ticketing, html: page('<h1>Duathlon Nozéen 2027</h1><a href="#">S’inscrire</a>') }])).toBeNull();
+    expect(certifyOpening(nozay, [{ url: ticketing, html: '<html><body><div id="app"></div></body></html>' }])).toBeNull();
+    expect(certifyOpening(nozay, [{ url: 'https://www.klikego.com/inscription/duathlon-nozeen-2026/triathlon/1-8', html: page('<h1>Duathlon Nozéen</h1><p>Inscriptions ouvertes</p><p>2027</p>') }])).toBeNull();
+    expect(certifyOpening(nozay, [{ url: ticketing, html: page('<h1>Duathlon Nozéen 2027</h1><p>Inscriptions ouvertes.</p><p>Format S : complet.</p>') }])).toBeNull();
+    expect(certifyOpening(nozay, [])).toBeNull();
+  });
+  it('ne certifie pas une épreuve déjà publiée comme ouverte ou complète', () => {
+    const html = page('<h1>Duathlon Nozéen 2027</h1><p>Dimanche 4 avril 2027</p><p>Inscriptions ouvertes.</p>');
+    expect(certifyOpening(withStatus(nozay, { registrationStatus: 'complet' }), [{ url: ticketing, html }])).toBeNull();
+    expect(certifyOpening(withStatus(nozay, { registrationStatus: 'ouvert' }), [{ url: ticketing, html }])).toBeNull();
   });
 });

@@ -86,7 +86,7 @@ for (const s of surveys) for (const c of s.changes) if (!latestChange.has(c.even
     <div class="card-sunk">
       <ul style="margin:0;padding-left:18px">
         <li>Chaque jour, une veille automatique lit le calendrier officiel FFTRI et les pages des organisateurs. Elle repère les liens d’inscription 2027, les annonces d’ouverture, les annulations et les changements de date.</li>
-        <li>Ce qu’elle repère n’est publié qu’après vérification par un administrateur : une page muette ou introuvable n’est jamais interprétée comme « fermé ».</li>
+        <li>Une ouverture certaine est publiée aussitôt : la billetterie, ou la page de l’épreuve chez l’organisateur, doit indiquer explicitement que les inscriptions de l’édition 2027 sont ouvertes. Un simple bouton ne suffit pas. Tout le reste (annonces, annulations, liens sans confirmation) n’est publié qu’après vérification par un administrateur, et une page muette ou introuvable n’est jamais interprétée comme « fermé ».</li>
         <li>Les liens officiels déjà publiés sont en outre contrôlés chaque jour à 8 h 30 (heure de Paris).</li>
         <li>La recherche des ouvertures menée dans ChatGPT reste indépendante du site : ses résultats ne sont pas transmis automatiquement et doivent être validés avant publication.</li>
         <li>Catégories suivies : {Object.values(CATEGORY_LABEL).join(', ').toLowerCase()}.</li>

@@ -77,6 +77,10 @@ export interface WatchChange {
   checkedAt: string;
   summary: string;
   patch: { registrationStatus: 'ouvert' | 'annonce' | 'annule'; registrationEvidence: string; officialUrl?: string; registrationUrl?: string };
+  /** Page où le lien d'inscription a été trouvé (une page « club » ne suffit jamais à rendre une ouverture certaine). */
+  source?: { url: string; scope: SourcePage['scope'] | 'fftri' };
+  /** Ouverture certaine (billetterie ou page de l'épreuve explicite) : publiée sans attendre l'administrateur. */
+  autoPublish?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -381,7 +385,7 @@ function relevant(link: TicketingLink, page: SourcePage, keywords: string[]): bo
 export interface WatchResult { changes: WatchChange[]; alerts: WatchAlert[] }
 
 /**
- * Règles (toutes produisent des propositions à valider, jamais une publication directe) :
+ * Règles (propositions à valider ; seule une ouverture certaine, confirmée ensuite par certifyOpening, est publiée d'office) :
  * - fiche FFTRI marquée annulée (indicateur structuré) → proposition « annulé » ;
  * - lien de billetterie pour l'édition 2027 sur une page officielle → proposition « ouvert » ;
  * - phrase d'annonce d'ouverture près de « 2027 », sans billetterie → proposition « annoncé » ;
@@ -431,11 +435,11 @@ export function buildProposals(checkedAt: string, events: WatchEvent[], groups: 
     }
 
     // Ouverture : un lien de billetterie 2027 publié par l'organisateur (ou la fiche FFTRI).
-    const candidates: { link: TicketingLink; pageUrl: string }[] = [];
-    for (const { page, scan } of g.pages) for (const link of scan.ticketing) if (relevant(link, page, g.keywords)) candidates.push({ link, pageUrl: scan.url });
+    const candidates: { link: TicketingLink; pageUrl: string; scope: SourcePage['scope'] | 'fftri' }[] = [];
+    for (const { page, scan } of g.pages) for (const link of scan.ticketing) if (relevant(link, page, g.keywords)) candidates.push({ link, pageUrl: scan.url, scope: page.scope });
     const fftriRegister = g.fftri?.registerUrl;
     if (fftriRegister && isTicketing(fftriRegister) && fftriRegister.includes('2027')) {
-      candidates.push({ link: { url: fftriRegister, text: 'S’inscrire', context: '', near: '', mentions2027: true }, pageUrl: g.fftri!.url });
+      candidates.push({ link: { url: fftriRegister, text: 'S’inscrire', context: '', near: '', mentions2027: true }, pageUrl: g.fftri!.url, scope: 'fftri' });
     }
     candidates.sort((a, b) => Number(b.link.url.includes('2027')) - Number(a.link.url.includes('2027')));
     const best = candidates[0];
@@ -451,6 +455,7 @@ export function buildProposals(checkedAt: string, events: WatchEvent[], groups: 
             registrationEvidence: `La page officielle ${best.pageUrl} publie un lien d’inscription pour l’édition 2027 (${hostOf(best.link.url)}).`,
             ...(e.officialUrl ? {} : { officialUrl: best.pageUrl }),
           },
+          source: { url: best.pageUrl, scope: best.scope },
         });
         continue;
       }

@@ -1,7 +1,7 @@
 // Signalements communautaires des inscriptions : validation, sécurité des adresses, évaluation d'une page.
 // Module pur (aucun accès réseau ni API Cloudflare) : utilisé par worker/index.ts et testé par Vitest.
-import type { FormatAvailability, RaceEvent } from '../src/lib/types';
-import { editionYear, groupKeywords, hashText, htmlToText, isTicketing, normalize, parseFrenchDates } from './watch';
+import type { FormatAvailability, RaceEvent } from '../src/lib/types.ts';
+import { editionYear, groupKeywords, hashText, htmlToText, isTicketing, normalize, parseFrenchDates } from './watch.ts';
 
 export const REPORT_TYPES = ['inscriptions_ouvertes', 'complet', 'ouverture_annoncee'] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
@@ -247,4 +247,19 @@ export function assessReport(event: RaceEvent, report: ReportInput, html: string
       ...officialUrl,
     },
   };
+}
+
+/**
+ * Ouverture « certaine » pour la veille automatique : la billetterie elle-même, ou la page propre à l'épreuve,
+ * confirme explicitement des inscriptions 2027 ouvertes — mêmes critères qu'un signalement confirmé (édition 2027,
+ * épreuve reconnue, date cohérente, mention explicite, aucune indication contraire). Un simple bouton ne suffit pas.
+ */
+export function certifyOpening(event: RaceEvent, pages: { url: string; html: string }[]): { url: string; quote: string; evidence: string } | null {
+  for (const p of pages) {
+    let host = '';
+    try { host = new URL(p.url).hostname; } catch { continue; }
+    const a = assessReport(event, { eventId: event.id, type: 'inscriptions_ouvertes', format: '', url: p.url, host }, p.html);
+    if (a.outcome === 'confirme' && a.quote) return { url: p.url, quote: a.quote, evidence: a.patch?.registrationEvidence ?? `La page ${p.url} indique : « ${a.quote} »` };
+  }
+  return null;
 }

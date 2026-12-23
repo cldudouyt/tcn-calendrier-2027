@@ -129,6 +129,8 @@ describe('propositions', () => {
     const { changes } = buildProposals(CHECKED_AT, events, [group('pdl-44-duathlon-nozeen', { pages: [{ page: page(scan.url), scan }] })], []);
     expect(changes).toHaveLength(nozay.length);
     expect(changes[0]?.patch).toMatchObject({ registrationStatus: 'ouvert', registrationUrl: 'https://www.klikego.com/inscription/duathlon-nozeen-2027/triathlon/1-9', officialUrl: 'https://duathlon.example.fr/' });
+    expect(changes[0]?.source).toEqual({ url: 'https://duathlon.example.fr/', scope: 'epreuve' });
+    expect(changes[0]?.autoPublish).toBeUndefined(); // la certitude se décide ensuite, sur la billetterie ou la page de l'épreuve
   });
   it('n’attribue pas à une épreuve le lien d’une autre épreuve du même club', () => {
     const scan = scanPage('<h2>Bike &amp; Run 2027</h2><a href="https://in.inscriptions-tiel.com/bikerun-2027">Inscriptions</a><p>…</p><h2>Triathlon de Vertou</h2><p>Rendez-vous les 24 et 25 avril 2027. Plus d’infos à venir.</p>', 'https://club.example.fr/');
