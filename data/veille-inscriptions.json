@@ -392,5 +392,20 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-23T11:54:58Z",
+    "changes": [
+      {
+        "eventId": "pdl-44-2027-05-22-swimrun-de-pornic",
+        "summary": "Inscriptions ouvertes sur la billetterie Inscriptions-Tiel de l’édition 2027.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationUrl": "https://in.inscriptions-tiel.com/swimrun-cote-de-jade-20271795097471491?currentPage=select-competition",
+          "officialUrl": "https://myswim.fr/swimrun-cotedejade-pornic",
+          "registrationEvidence": "Billetterie Inscriptions-Tiel de l’édition du samedi 22 mai 2027 ouverte à l’inscription, constatée par l’administrateur du site le 23 décembre 2026 ; la page officielle MySwim du SwimRun Côte de Jade y renvoie par le bouton « Inscriptions S et M »."
+        }
+      }
+    ]
   }
 ]
