@@ -187,7 +187,10 @@ test('carte : positions indicatives, repères et filtres synchronisés avec la l
   const popup = await page.locator('.leaflet-popup-content').innerText();
   assert.match(popup, /Position indicative/);
   assert.match(popup, /Triathlon de Cholet/);
-  assert.match(popup, /Inscriptions non vérifiées/);
+  // Statut attendu : celui qui est publié pour Cholet (relevés du dépôt, publications admin), jamais supposé.
+  const cholet = published.get('pdl-49-2027-09-19-triathlon-de-cholet') ?? 'non_verifie';
+  const expectedLabel = { non_verifie: /Inscriptions non vérifiées/, annonce: /Ouverture/, ouvert: /Inscriptions ouvertes|Ouvert en partie/, complet: /Complet/, ferme: /Inscriptions fermées/, annule: /Épreuve annulée/, a_confirmer: /Sources contradictoires/ }[cholet];
+  assert.match(popup, expectedLabel);
   assert.match(popup, /Train direct/);
   assert.equal(await page.locator('.leaflet-popup-content a').getAttribute('href'), '/epreuves/pdl-49-2027-09-19-triathlon-de-cholet/');
   await page.close();
