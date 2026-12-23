@@ -2,8 +2,10 @@
 //
 // 1. lit les épreuves publiées (API du site) et les pages à surveiller (data/sources.json) ;
 // 2. lit le calendrier régional FFTRI, puis la fiche FFTRI et les pages officielles de chaque épreuve ;
-// 3. prépare des propositions (ouvert, annoncé, annulé) et des alertes, sans rien publier ;
-// 4. les envoie à l'API d'administration, où elles attendent une validation humaine.
+// 3. prépare des propositions (ouvert, annoncé, annulé) et des alertes ;
+// 4. marque « certaine » une ouverture que la billetterie ou la page propre à l'épreuve confirme explicitement
+//    (même contrôle qu'un signalement confirmé) : le site la publie aussitôt ;
+// 5. envoie le tout à l'API d'administration, où les autres propositions attendent une validation humaine.
 //
 // Usage : node scripts/veille-auto.ts [--dry-run] [--limit=N] [--only=<eventGroupId>]
 // Variables : SITE_URL (défaut : site de production), ADMIN_TOKEN (sans lui : simulation, rien n'est envoyé).
@@ -12,6 +14,8 @@ import {
   ALERT_LABELS, buildProposals, cleanUrl, fftriDescribesEdition, groupKeywords, isSocial, matchCalendar, parseFftriCalendar, parseFftriEvent, scanPage,
   type FftriEventInfo, type GroupObservation, type PageScan, type SourceEntry, type SourcePage, type WatchEvent,
 } from '../worker/watch.ts';
+import { certifyOpening } from '../worker/reports.ts';
+import type { RaceEvent } from '../src/lib/types.ts';
 
 const SITE_URL = (process.env.SITE_URL || 'https://tcn-calendrier-2027.cldudouyt.workers.dev').replace(/\/$/, '');
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? '';
@@ -81,10 +85,13 @@ async function getPage(url: string): Promise<Fetched> {
 
 // --- Données publiées
 interface ApiEvent extends WatchEvent { [key: string]: unknown }
+/** Épreuves complètes telles que publiées (statut, formats, dates) : nécessaires au contrôle d'une ouverture certaine. */
+const fullEvents = new Map<string, RaceEvent>();
 async function loadEvents(): Promise<WatchEvent[]> {
   const res = await fetch(`${SITE_URL}/api/events`, { headers: { accept: 'application/json', 'user-agent': USER_AGENT } });
   if (!res.ok) throw new Error(`Lecture des épreuves impossible : ${SITE_URL}/api/events → HTTP ${res.status}`);
   const body = (await res.json()) as { events: ApiEvent[] };
+  for (const e of body.events) fullEvents.set(e.id, e as unknown as RaceEvent);
   return body.events.map((e) => ({
     id: e.id, eventGroupId: e.eventGroupId, department: e.department, date: e.date, name: e.name, town: e.town,
     registrationStatus: e.registrationStatus, registrationUrl: e.registrationUrl, officialUrl: e.officialUrl,
@@ -151,6 +158,26 @@ async function main(): Promise<void> {
 
   // 3. Propositions et alertes
   const { changes, alerts } = buildProposals(checkedAt, events, observations, unmatched);
+
+  // 4. Ouvertures certaines : la billetterie elle-même, ou la page propre à l'épreuve, doit le dire explicitement.
+  for (const c of changes) {
+    const event = fullEvents.get(c.eventId);
+    if (c.patch.registrationStatus !== 'ouvert' || !event) continue;
+    const pages: { url: string; html: string }[] = [];
+    if (c.patch.registrationUrl) {
+      const ticketing = await getPage(c.patch.registrationUrl);
+      if (ticketing.ok) pages.push({ url: c.patch.registrationUrl, html: ticketing.html });
+    }
+    if (c.source?.scope === 'epreuve') {
+      const page = await getPage(c.source.url);
+      if (page.ok) pages.push({ url: c.source.url, html: page.html });
+    }
+    const proof = certifyOpening(event, pages);
+    if (!proof) continue;
+    c.autoPublish = true;
+    c.patch.registrationEvidence = proof.evidence;
+    c.summary = `Inscriptions 2027 ouvertes, confirmées explicitement sur ${new URL(proof.url).hostname} (publication automatique).`;
+  }
   const report = {
     checkedAt,
     sources: [...scans.entries()].map(([url, r]) => ({
@@ -167,10 +194,11 @@ async function main(): Promise<void> {
     `## Veille automatique — ${checkedAt}`,
     '',
     `- Pages lues : ${report.sources.length - failed.length} sur ${report.sources.length}`,
-    `- Propositions : ${changes.length}`,
+    `- Publications automatiques (ouvertures certaines) : ${changes.filter((c) => c.autoPublish).length}`,
+    `- Propositions à valider : ${changes.filter((c) => !c.autoPublish).length}`,
     `- Alertes : ${alerts.length}`,
     '',
-    ...changes.map((c) => `- **${c.patch.registrationStatus}** — ${names.get(c.eventId) ?? c.eventId} (${c.eventId}) : ${c.summary}`),
+    ...changes.map((c) => `- ${c.autoPublish ? '**publié** ' : ''}**${c.patch.registrationStatus}** — ${names.get(c.eventId) ?? c.eventId} (${c.eventId}) : ${c.summary}`),
     ...alerts.map((a) => `- _${ALERT_LABELS[a.kind]}_ — ${a.message}`),
     ...(failed.length ? ['', '### Pages non lues', ...failed.map((s) => `- ${s.url} : ${s.error ?? s.status}`)] : []),
   ];

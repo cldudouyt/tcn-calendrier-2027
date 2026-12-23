@@ -253,7 +253,19 @@ async function receiveWatchReport(db: D1Database, b: Record<string, unknown>, ev
   const groupFirstEvent = new Map<string, string>();
   for (const e of events) if (!groupFirstEvent.has(e.eventGroupId) && e.date >= checkedAt.slice(0, 10)) groupFirstEvent.set(e.eventGroupId, e.id);
 
-  const importReport = await importChanges(db, changes, 'veille_auto', events);
+  // Ouvertures certaines (preuve explicite de la billetterie ou de la page de l'épreuve) : publiées d'office,
+  // avec la même validation qu'une proposition. Tout le reste attend la décision d'un administrateur.
+  const certain = (c: unknown): boolean => {
+    const x = (typeof c === 'object' && c !== null ? c : {}) as { autoPublish?: unknown; patch?: { registrationStatus?: unknown } };
+    return x.autoPublish === true && x.patch?.registrationStatus === 'ouvert';
+  };
+  const importReport = await importChanges(db, changes.filter((c) => !certain(c)), 'veille_auto', events);
+  const autoReport = await importChanges(db, changes.filter(certain), 'veille_auto', events);
+  const autoPublished: number[] = [];
+  for (const id of autoReport.queued) {
+    const res = await publishChange(db, id, events, 'Publication automatique : ouverture 2027 confirmée explicitement par la billetterie ou la page de l’épreuve');
+    if (res.ok) autoPublished.push(id);
+  }
 
   // Alertes envoyées par la veille, puis alertes déduites de l'état des pages.
   const alerts: { eventId: string | null; kind: AlertKind; message: string; sourceUrl: string | null; quote: string | null }[] = [];
@@ -311,10 +323,10 @@ async function receiveWatchReport(db: D1Database, b: Record<string, unknown>, ev
     // Les insertions d'alertes sont les dernières instructions du lot.
     newAlerts = results.slice(results.length - alerts.length).filter((r) => r.meta.changes > 0).length;
   }
-  const note = `${importReport.queued.length} proposition(s) en attente, ${newAlerts} nouvelle(s) alerte(s)`;
+  const note = `${autoPublished.length} ouverture(s) publiée(s) automatiquement, ${importReport.queued.length + autoReport.queued.length - autoPublished.length} proposition(s) en attente, ${newAlerts} nouvelle(s) alerte(s)`;
   await db.prepare("UPDATE check_runs SET finished_at = ?, links_checked = ?, links_failed = ?, state = 'termine', note = ? WHERE id = ?")
     .bind(now(), sources.length, sources.length - ok, note, runId).run();
-  return { runId, pages: sources.length, pagesRead: ok, changes: importReport, alerts: { received: alerts.length, created: newAlerts } };
+  return { runId, pages: sources.length, pagesRead: ok, changes: importReport, autoPublished, alerts: { received: alerts.length, created: newAlerts } };
 }
 
 // ---------------------------------------------------------------------------

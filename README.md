@@ -84,9 +84,14 @@ Une fois par jour (`.github/workflows/veille-auto.yml`, programmé vers 7 h à P
 2. lit le calendrier régional FFTRI, rapproche chaque manifestation d’une épreuve du site, puis lit sa fiche
    (indicateur d’annulation structuré, dates des courses, liens « Site officiel » et « S’inscrire ») ;
 3. lit les pages des organisateurs (robots.txt respecté, une page à la fois, 1,5 s d’intervalle, réseaux sociaux exclus) ;
-4. envoie un rapport à `POST /api/admin/watch/report`.
+4. contrôle chaque proposition « ouvert » sur la billetterie elle-même et, s’il s’agit d’une page dédiée à
+   l’épreuve, sur la page de l’organisateur (`certifyOpening`, `worker/reports.ts`, même contrôle qu’un signalement
+   confirmé : édition 2027, épreuve et date reconnues, mention explicite « inscriptions ouvertes », aucune indication
+   contraire) ; une ouverture ainsi **certaine** est marquée `autoPublish` ;
+5. envoie un rapport à `POST /api/admin/watch/report`, qui **publie aussitôt** les ouvertures certaines
+   (note « Publication automatique ») et place tout le reste en attente dans `/admin/`.
 
-Règles (`worker/watch.ts`), qui ne produisent que des **propositions en attente** :
+Règles (`worker/watch.ts`), qui produisent des **propositions en attente** (sauf ouverture certaine, voir ci-dessus) :
 
 | Signal | Proposition |
 | --- | --- |

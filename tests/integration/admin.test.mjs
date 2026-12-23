@@ -80,3 +80,28 @@ test('une date d’ouverture exacte remplace la période annoncée, partout', as
   assert.equal(e.registrationOpenWindow, null);
   assert.equal(e.registrationUrl, null, 'la page d’annonce n’est pas une billetterie');
 });
+
+test('la veille publie d’office une ouverture certaine, et laisse le reste en attente', async () => {
+  const certainId = 'pdl-44-2027-06-16-duathlon-des-dervallieres';
+  const pendingId = 'pdl-44-2027-10-17-triathlon-des-roses';
+  const checkedAt = new Date().toISOString();
+  const change = (eventId, auto, status = 'ouvert') => ({
+    eventId, checkedAt, summary: 'Test de publication automatique', autoPublish: auto,
+    patch: { registrationStatus: status, registrationUrl: `https://www.klikego.com/inscription/${eventId}-2027/triathlon/1-1`, registrationEvidence: 'La page indique : « Inscriptions ouvertes » pour l’édition 2027.' },
+  });
+  const r = await admin('/watch/report', { method: 'POST', body: JSON.stringify({ checkedAt, sources: [], alerts: [], changes: [
+    change(certainId, true),
+    change(pendingId, false),
+    { ...change('pdl-44-2027-10-17-triathlon-de-nantes', true, 'annonce'), patch: { registrationStatus: 'annonce', officialUrl: 'https://example.fr/nantes-2027', registrationEvidence: 'Ouverture annoncée pour 2027.' } },
+  ] }) });
+  assert.equal(r.status, 202, JSON.stringify(r.body));
+  assert.equal(r.body.autoPublished.length, 1);
+  const statuses = (await (await fetch(`${BASE}/api/status`)).json()).statuses;
+  assert.equal(statuses.find((s) => s.id === certainId).status, 'ouvert');
+  assert.equal(statuses.find((s) => s.id === pendingId).status, 'non_verifie');
+  const pending = (await admin('/changes?state=en_attente')).body.changes.map((c) => c.event_id);
+  assert.ok(pending.includes(pendingId) && pending.includes('pdl-44-2027-10-17-triathlon-de-nantes'), 'les autres propositions attendent la validation');
+  assert.ok(!pending.includes(certainId));
+  const published = (await admin('/changes?state=publie')).body.changes.find((c) => c.event_id === certainId);
+  assert.match(published.decision_note, /Publication automatique/);
+});
