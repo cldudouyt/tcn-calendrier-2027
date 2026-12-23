@@ -340,5 +340,19 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-23T08:27:16+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-49-2027-09-19-triathlon-de-cholet",
+        "summary": "Ouvertures échelonnées annoncées pour les formats S et M du 19 septembre 2027.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "registrationEvidence": "Organisateur : priorité participants 2026 du 26 au 31 décembre 2026 pour S et M ; S grand public le 18 janvier 2027 ; M priorité licenciés FFTRI Pays de la Loire le 18 janvier, grand public au plus tard le 18 mars 2027, éventuellement avant.",
+          "officialUrl": "https://triathlon-cholet.fr/"
+        }
+      }
+    ]
   }
 ]
