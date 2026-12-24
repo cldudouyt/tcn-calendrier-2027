@@ -407,5 +407,48 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-24T08:33:48+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-49-2027-05-15-triathlon-dangers-entre-loire-et-maine",
+        "summary": "Ouverture des inscriptions du week-end d’Angers reportée à courant janvier 2027.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "registrationEvidence": "La page officielle de l’édition des 15 et 16 mai 2027 annonce désormais une ouverture courant janvier 2027 (au lieu de décembre 2026), sans jour ni heure précisés. Le programme publié prévoit les formats M et S le samedi 15 mai.",
+          "officialUrl": "https://angerstriathlon.fr/triathlon-angers-2027/"
+        }
+      },
+      {
+        "eventId": "pdl-49-2027-05-16-triathlon-dangers",
+        "summary": "Ouverture des inscriptions du week-end d’Angers reportée à courant janvier 2027.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "registrationEvidence": "La page officielle de l’édition des 15 et 16 mai 2027 annonce désormais une ouverture courant janvier 2027 (au lieu de décembre 2026), sans jour ni heure précisés. Le programme publié prévoit le format L le dimanche 16 mai.",
+          "officialUrl": "https://angerstriathlon.fr/triathlon-angers-2027/"
+        }
+      },
+      {
+        "eventId": "pdl-72-2027-03-07-duathlon-du-mans",
+        "summary": "Inscriptions ouvertes au duathlon du Mans du 7 mars 2027.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "Le site du club présente l’édition du 7 mars 2027 et renvoie à Njuko. La billetterie Duathlon du Mans 2027 présente les formats S licenciés et non licenciés (32 €), XS (places restantes) et jeunes 1 et 2 (8 €), avec des places disponibles. Date exacte d’ouverture non communiquée.",
+          "officialUrl": "https://lemanstriathlon.fr/duathlon-du-mans",
+          "registrationUrl": "https://in.njuko.com/duathlon-du-mans-20221793893131470?currentPage=select-competition"
+        }
+      },
+      {
+        "eventId": "pdl-85-2027-09-25-triathlon-sud-vendee",
+        "summary": "Format L complet ; des places subsistent sur le XS le samedi 25 septembre.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "La page officielle d’inscription 2027 indique que les formats L, M et S sont complets au 15 novembre 2026 et qu’il reste quelques places sur le XS et les jeunes. Le samedi 25 septembre (L et XS) reste donc ouvert uniquement pour le XS.",
+          "officialUrl": "https://triathlonsudvendee.fr/inscriptions/",
+          "registrationUrl": "https://in.inscriptions-tiel.com/triathlon-sud-vendee-20261790260765381?currentPage=select-competition"
+        }
+      }
+    ]
   }
 ]
