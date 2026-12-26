@@ -450,5 +450,31 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-26T08:34:25+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-49-2027-03-21-bike-run-des-vignes",
+        "summary": "Inscriptions ouvertes au Bike & Run des Vignes du 21 mars 2027.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "Saumur Team Triathlon annonce explicitement les inscriptions ouvertes pour le 21 mars 2027, formats XS 10 km et S 17 km. La billetterie liée affiche 18 € et 28 € par binôme, hors frais, et 40 € pour le challenge.",
+          "officialUrl": "https://saumurteamtriathlon.fr/bike-and-run-des-vignes/",
+          "registrationUrl": "https://chronometrage.com/events/bikerundesvignes?preview=1956004y.com"
+        }
+      },
+      {
+        "eventId": "pdl-85-2027-05-02-planete-racing-aquarun",
+        "summary": "Aquarun de Challans : inscriptions ouvertes depuis le 20 décembre 2026 à 8 h.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "La billetterie TimePulse Sports de l’édition du 2 mai 2027 affiche les cinq courses ouvertes (XS, S, M individuels, S et M relais), avec des places restantes, ouverture le 20 décembre 2026 à 8 h et clôture le 30 avril 2027 à 18 h. Tarifs individuels XS/S/M : 17/22/28 €.",
+          "officialUrl": "https://timepulsesports.com/calendrier/1087-planete-racing-aquarun-challans-85",
+          "registrationUrl": "https://timepulsesports.com/calendrier/1087-planete-racing-aquarun-challans-85",
+          "registrationOpenAt": "2026-12-20T08:00:00+01:00"
+        }
+      }
+    ]
   }
 ]
