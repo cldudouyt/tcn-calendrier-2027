@@ -476,5 +476,30 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-27T08:28:18+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-85-2027-03-07-duathlon-de-lagglomeration-des-sables-dolonne",
+        "summary": "Inscriptions ouvertes au duathlon des Sables-d’Olonne Agglomération du 7 mars 2027 à Sainte-Foy.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "Le site de l’Association Sport Ensemble renvoie à la billetterie Klikego de l’édition du 7 mars 2027 à Sainte-Foy. Elle affiche S Open mixte (33,70 €), S cadets/juniors et XS jeunes (32 €), Jeunes 1 et 2 (9 €), tarifs à partir de, bouton S’inscrire et clôture au 15 février 2027 à 0 h 01. Date exacte d’ouverture non publiée.",
+          "officialUrl": "https://www.associationsportensemble.com/duathlon/",
+          "registrationUrl": "https://www.klikego.com/inscription/duathlon-les-sables-dolonne-agglomeration-2027/triathlon/1795721552641-1"
+        }
+      },
+      {
+        "eventId": "pdl-85-2027-06-06-triathlon-nature-et-famille-des-sables-dolonne",
+        "summary": "Inscriptions ouvertes au Triathlon Nature & Famille des Sables-d’Olonne du 6 juin 2027.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "L’organisateur renvoie à Klikego pour le 6 juin 2027. La billetterie affiche le bouton S’inscrire, les formats M, S, XS individuels et relais, Jeunes 1 et 2, et une clôture au 17 mai 2027 à 0 h 01. Tarifs individuels à partir de 52,20 €, 44,20 €, 23,70 € et 10 € pour les jeunes. Date exacte d’ouverture non publiée.",
+          "officialUrl": "https://www.associationsportensemble.com/triathlon-nature-et-famille/",
+          "registrationUrl": "https://www.klikego.com/inscription/triathlon-nature--famille-des-sables-dolonne-2027/triathlon/1795721552641-2"
+        }
+      }
+    ]
   }
 ]
