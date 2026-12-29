@@ -501,5 +501,30 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-29T08:25:55+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-85-2027-09-25-triathlon-sud-vendee",
+        "summary": "Les deux formats L et XS du samedi 25 septembre 2027 sont complets.",
+        "patch": {
+          "registrationStatus": "complet",
+          "registrationEvidence": "La fiche officielle Open XS du samedi 25 septembre 2027, modifiée le 17 décembre 2026, annonce explicitement que l’épreuve est complète. Le L du même jour est également annoncé complet sur sa fiche officielle. La page générale des inscriptions, modifiée le 25 novembre, est antérieure. La bourse aux dossards reste annoncée.",
+          "officialUrl": "https://triathlonsudvendee.fr/epreuve/open-xs/",
+          "registrationUrl": null
+        }
+      },
+      {
+        "eventId": "pdl-85-2027-05-23-triathlon-de-la-roche-sur-yon",
+        "summary": "Date d’ouverture grand public du triathlon du 23 mai 2027 précisée : 1er octobre 2026.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "La billetterie officielle TimePulse de l’édition du 23 mai 2027 indique une ouverture tous publics le 1er octobre précédant l’épreuve, soit le 1er octobre 2026, sans heure indiquée. Elle présente les formats XS, S, M et L.",
+          "officialUrl": "https://www.timepulse.fr/evenements/voir/3573/triathlon-la-roche-sur-yon-la-roche-sur-yon",
+          "registrationOpenAt": "2026-10-01"
+        }
+      }
+    ]
   }
 ]
