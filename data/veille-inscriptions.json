@@ -526,5 +526,20 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2026-12-30T08:34:28+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-85-2027-06-26-iron-kids-les-sables-dolonne",
+        "summary": "Ouverture prochaine annoncée pour l’IRONKIDS du 26 juin 2027, sans date précise.",
+        "patch": {
+          "registrationStatus": "annonce",
+          "registrationEvidence": "La page officielle IRONMAN dédiée à l’IRONKIDS du 26 juin 2027 affiche « REGISTRATION OPENING SOON » et « OPENING SOON » pour les inscriptions générales. Aucune date précise n’est publiée. Tarif annoncé : 8 € par enfant, plus frais de traitement.",
+          "officialUrl": "https://www.ironman.com/races/im-les-sables-dolonne/ironkids",
+          "price": 8
+        }
+      }
+    ]
   }
 ]
