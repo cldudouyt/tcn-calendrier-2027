@@ -541,5 +541,20 @@
         }
       }
     ]
+  },
+  {
+    "checkedAt": "2027-01-01T08:26:37+01:00",
+    "changes": [
+      {
+        "eventId": "pdl-53-2027-01-31-run-bike-du-chateau-de-mayenne",
+        "summary": "Date exacte d’ouverture du Run & Bike du Château de Mayenne du 31 janvier 2027 : 15 novembre 2026.",
+        "patch": {
+          "registrationStatus": "ouvert",
+          "registrationEvidence": "La billetterie officielle Klikego, liée par Mastria 53, indique pour l’édition du 31 janvier 2027 que les inscriptions sont ouvertes du 15 novembre 2026 au 29 janvier 2027 inclus, sans heure d’ouverture précisée. Formats S, XS, 6-9 ans et 10-13 ans en binôme.",
+          "officialUrl": "https://www.klikego.com/inscription/bike-and-run-du-chateau-de-mayenne-2027/triathlon/1794898763516-1",
+          "registrationOpenAt": "2026-11-15"
+        }
+      }
+    ]
   }
 ]
